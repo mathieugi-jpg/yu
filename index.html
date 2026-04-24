@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciao Bambino! 🇮🇹</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#2ecc71;--red:#e74c3c;--yellow:#f1c40f;--blue:#3498db;--orange:#e67e22;--pink:#e91e8c;--purple:#9b59b6;--bg:#fff9f0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#ffd70033 1px,transparent 1px),radial-gradient(circle,#ff69b433 1px,transparent 1px);background-size:80px 80px,120px 120px;background-position:0 0,40px 40px;pointer-events:none;z-index:0;}
+#app{position:relative;z-index:1;max-width:660px;margin:0 auto;padding:16px;}
+.header{text-align:center;padding:14px 0 6px;}
+.header h1{font-family:'Fredoka One',cursive;font-size:2.8rem;background:linear-gradient(135deg,#e74c3c,#e67e22,#f1c40f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.header .sub{font-size:1rem;color:#999;margin-top:2px;}
+.level-row{display:flex;align-items:center;gap:10px;background:white;border-radius:20px;padding:11px 16px;margin:10px 0;box-shadow:0 4px 15px rgba(0,0,0,0.08);}
+.level-badge{background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-family:'Fredoka One',cursive;font-size:1.05rem;border-radius:50px;padding:4px 14px;white-space:nowrap;box-shadow:0 3px 10px rgba(102,126,234,0.4);}
+.level-name{font-weight:800;font-size:.95rem;color:#555;flex:1;}
+.progress-bar-wrap{flex:2;background:#eee;border-radius:50px;height:18px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#f1c40f,#e67e22);border-radius:50px;transition:width .5s cubic-bezier(.4,2,.6,1);position:relative;}
+.progress-bar-fill::after{content:'⭐';position:absolute;right:-2px;top:50%;transform:translateY(-50%);font-size:14px;}
+.score-badge{background:linear-gradient(135deg,#f1c40f,#e67e22);color:white;font-family:'Fredoka One',cursive;font-size:1.05rem;border-radius:50px;padding:4px 12px;white-space:nowrap;}
+.card{background:white;border-radius:28px;padding:26px 22px;box-shadow:0 8px 30px rgba(0,0,0,0.10);text-align:center;animation:cardIn .35s cubic-bezier(.4,2,.6,1);}
+@keyframes cardIn{from{opacity:0;transform:scale(0.88) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.cat-tag{display:inline-block;border-radius:50px;padding:4px 14px;font-size:.82rem;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em;}
+.q-emoji{font-size:4.2rem;margin:6px 0;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.12));animation:bounce 1.8s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.q-text{font-family:'Fredoka One',cursive;font-size:1.6rem;color:#333;margin-bottom:6px;line-height:1.25;}
+.q-hint{font-size:.9rem;color:#aaa;margin-bottom:16px;font-style:italic;min-height:20px;}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.opt-btn{border:3px solid transparent;border-radius:15px;padding:13px 8px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.98rem;cursor:pointer;transition:all .18s;}
+.opt-btn:hover:not(:disabled){transform:translateY(-3px) scale(1.03);box-shadow:0 6px 18px rgba(0,0,0,0.18);}
+.opt-btn:disabled{cursor:default;}
+.opt-btn.correct{border-color:var(--green)!important;background:#d5f5e3!important;animation:correctPop .4s;}
+.opt-btn.wrong{border-color:var(--red)!important;background:#fad7d7!important;animation:shake .4s;}
+@keyframes correctPop{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.feedback{margin-top:12px;font-size:1.15rem;font-weight:800;min-height:28px;}
+.feedback.good{color:var(--green);}
+.feedback.bad{color:var(--red);}
+.next-btn{margin-top:12px;background:linear-gradient(135deg,#3498db,#9b59b6);color:white;border:none;border-radius:50px;padding:11px 34px;font-family:'Fredoka One',cursive;font-size:1.15rem;cursor:pointer;box-shadow:0 5px 20px rgba(52,152,219,0.4);transition:all .2s;display:none;}
+.next-btn:hover{transform:translateY(-3px) scale(1.04);}
+/* LEVEL UP */
+#lu-screen{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:200;align-items:center;justify-content:center;}
+#lu-screen.active{display:flex;}
+.lu-box{background:white;border-radius:32px;padding:34px 28px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:popIn .4s cubic-bezier(.4,2,.6,1);}
+@keyframes popIn{from{transform:scale(0.6)}to{transform:scale(1)}}
+.lu-star{font-size:5rem;animation:spinIn .6s ease;}
+@keyframes spinIn{from{transform:rotate(-20deg) scale(.5)}to{transform:rotate(0) scale(1)}}
+.lu-title{font-family:'Fredoka One',cursive;font-size:2rem;margin:8px 0 4px;}
+.lu-desc{color:#888;font-size:.95rem;font-weight:600;margin-bottom:18px;}
+.lu-btn{background:linear-gradient(135deg,#f1c40f,#e67e22);color:white;border:none;border-radius:50px;padding:13px 36px;font-family:'Fredoka One',cursive;font-size:1.2rem;cursor:pointer;box-shadow:0 5px 18px rgba(230,126,34,0.4);transition:all .2s;}
+.lu-btn:hover{transform:scale(1.06);}
+/* MINIGAME */
+#mg-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:100;align-items:center;justify-content:center;}
+#mg-overlay.active{display:flex;}
+.mg-box{background:white;border-radius:30px;padding:22px 18px;max-width:560px;width:96%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:popIn .4s cubic-bezier(.4,2,.6,1);max-height:90vh;overflow-y:auto;}
+.mg-title{font-family:'Fredoka One',cursive;font-size:1.8rem;margin-bottom:2px;}
+.mg-sub{color:#888;font-size:.9rem;font-weight:600;margin-bottom:12px;}
+.mg-result{font-family:'Fredoka One',cursive;font-size:1.25rem;margin:8px 0;}
+.mg-close{background:linear-gradient(135deg,#2ecc71,#27ae60);color:white;border:none;border-radius:50px;padding:12px 32px;font-family:'Fredoka One',cursive;font-size:1.05rem;cursor:pointer;box-shadow:0 5px 18px rgba(46,204,113,0.4);margin-top:8px;transition:all .2s;display:none;}
+.mg-close:hover{transform:scale(1.05);}
+/* MEMORY */
+.mem-grid{display:grid;gap:7px;margin:10px 0;}
+.mem-card{aspect-ratio:1;border-radius:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .35s;transform-style:preserve-3d;position:relative;box-shadow:0 3px 9px rgba(0,0,0,0.15);border:none;min-height:48px;}
+.mback,.mfront{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:11px;backface-visibility:hidden;font-size:1.3rem;}
+.mback{background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:1.4rem;}
+.mfront{background:#f5f5f5;transform:rotateY(180deg);}
+.mem-card.flipped{transform:rotateY(180deg);}
+.mem-card.matched .mfront{background:#d5f5e3;}
+/* BALLOON */
+.balloon-wrap{position:relative;height:260px;background:linear-gradient(180deg,#87CEEB,#e0f7fa);border-radius:18px;overflow:hidden;margin:10px 0;}
+.bal-el{position:absolute;cursor:pointer;user-select:none;text-align:center;animation:floatUp linear forwards;}
+.bal-emoji{font-size:2.4rem;display:block;line-height:1;}
+.bal-word{display:inline-block;background:white;border-radius:8px;padding:2px 7px;font-weight:800;font-size:.82rem;color:#333;box-shadow:0 2px 5px rgba(0,0,0,.15);margin-top:1px;}
+@keyframes floatUp{from{bottom:-80px}to{bottom:110%;}}
+.bal-el.popped{animation:pop .3s forwards!important;}
+@keyframes pop{to{transform:scale(2.2);opacity:0;}}
+.bal-q{font-weight:800;font-size:1rem;color:#555;margin-bottom:6px;}
+/* WORD BUILDER */
+.wb-target{background:#f0f8ff;border-radius:14px;padding:10px 14px;font-family:'Fredoka One',cursive;font-size:1.3rem;color:#3498db;margin-bottom:10px;letter-spacing:3px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;}
+.wb-placed{background:#3498db;color:white;border-radius:8px;padding:4px 10px;font-size:1.2rem;cursor:pointer;transition:.2s;}
+.wb-placed:hover{background:#e74c3c;}
+.wb-letters{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0;}
+.wb-letter{background:linear-gradient(135deg,#f093fb,#f5576c);color:white;border-radius:10px;padding:9px 13px;font-family:'Fredoka One',cursive;font-size:1.25rem;cursor:pointer;box-shadow:0 3px 9px rgba(245,87,108,0.3);transition:.2s;border:none;}
+.wb-letter:hover:not(:disabled){transform:scale(1.12);}
+.wb-letter:disabled{opacity:.35;cursor:default;}
+.wb-emoji{font-size:2.8rem;display:block;margin:4px 0;}
+.wb-clue{font-size:.85rem;color:#aaa;font-style:italic;margin-bottom:4px;}
+.wb-del{background:linear-gradient(135deg,#e74c3c,#c0392b);color:white;border:none;border-radius:50px;padding:9px 20px;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;margin-top:8px;transition:.2s;}
+/* SENTENCE */
+.sb-clue{font-weight:800;color:#555;font-size:.95rem;margin-bottom:8px;}
+.sb-drop{min-height:52px;background:#f0f8ff;border:3px dashed #3498db55;border-radius:13px;display:flex;flex-wrap:wrap;gap:5px;padding:8px;margin-bottom:10px;align-items:center;justify-content:center;}
+.sb-placed{background:#3498db;color:white;border-radius:50px;padding:5px 12px;font-weight:800;font-size:.9rem;cursor:pointer;}
+.sb-placed:hover{background:#e74c3c;}
+.sb-words{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
+.sb-word{background:linear-gradient(135deg,#f093fb,#f5576c);color:white;border-radius:50px;padding:7px 14px;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:0 3px 9px rgba(245,87,108,0.3);transition:.2s;border:none;}
+.sb-word:hover:not(:disabled){transform:scale(1.07);}
+.sb-word:disabled{opacity:.35;cursor:default;}
+.sb-check{background:linear-gradient(135deg,#2ecc71,#27ae60);color:white;border:none;border-radius:50px;padding:10px 28px;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;margin-top:8px;transition:.2s;}
+.sb-check:hover{transform:scale(1.05);}
+.sb-reset{background:linear-gradient(135deg,#e67e22,#d35400);color:white;border:none;border-radius:50px;padding:10px 20px;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;margin-top:8px;margin-left:6px;transition:.2s;}
+.sub-counter{color:#aaa;font-size:.88rem;margin-top:7px;font-weight:700;}
+/* CONFETTI */
+.confetti-piece{position:fixed;width:11px;height:11px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall linear forwards;}
+@keyframes confettiFall{0%{transform:translateY(-50px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@media(max-width:480px){.header h1{font-size:2.1rem;}.q-text{font-size:1.35rem;}.opt-btn{font-size:.88rem;padding:11px 6px;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>🇮🇹 Ciao Bambino!</h1>
+    <p class="sub">Apprends l'italien en jouant !</p>
+  </div>
+  <div class="level-row">
+    <span class="level-badge" id="lv-badge">Niv. 1</span>
+    <span class="level-name" id="lv-name">🌱 Débutant</span>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="score-badge" id="score-badge">0/15</span>
+  </div>
+  <div class="card" id="q-card">
+    <div class="cat-tag" id="cat-tag"></div>
+    <span class="q-emoji" id="q-emoji"></span>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-hint" id="q-hint"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">Suivant ➡️</button>
+  </div>
+</div>
+
+<!-- LEVEL UP -->
+<div id="lu-screen">
+  <div class="lu-box">
+    <div class="lu-star" id="lu-star">⭐</div>
+    <div class="lu-title" id="lu-title"></div>
+    <div class="lu-desc" id="lu-desc"></div>
+    <button class="lu-btn" onclick="startMG()">🎮 Jouer au mini-jeu !</button>
+  </div>
+</div>
+
+<!-- MINIGAME -->
+<div id="mg-overlay">
+  <div class="mg-box">
+    <div class="mg-title" id="mg-title"></div>
+    <div class="mg-sub" id="mg-sub"></div>
+    <div id="mg-content"></div>
+    <div class="mg-result" id="mg-result"></div>
+    <button class="mg-close" id="mg-close" onclick="closeMG()">Continuer ! 🚀</button>
+  </div>
+</div>
+
+<script>
+// ===================== NIVEAUX =====================
+const LEVELS=[
+  {num:1,name:'🌱 Débutant',    col:'#2ecc71',choices:3},
+  {num:2,name:'🌿 Apprenti',    col:'#27ae60',choices:4},
+  {num:3,name:'⭐ Intermédiaire',col:'#f1c40f',choices:4},
+  {num:4,name:'🔥 Avancé',      col:'#e67e22',choices:4},
+  {num:5,name:'💎 Expert',      col:'#e74c3c',choices:4},
+  {num:6,name:'👑 Maestro',     col:'#9b59b6',choices:4},
+];
+
+// ===================== BANQUE DE QUESTIONS =====================
+const QB={
+  1:[
+    {e:'🐱',fr:'chat',it:'Gatto',cat:'Animaux',w:['Cane','Pesce','Uccello']},
+    {e:'🐶',fr:'chien',it:'Cane',cat:'Animaux',w:['Gatto','Topo','Cavallo']},
+    {e:'🍕',fr:'pizza',it:'Pizza',cat:'Nourriture',w:['Pasta','Pane','Torta']},
+    {e:'🍎',fr:'pomme',it:'Mela',cat:'Nourriture',w:['Pera','Uva','Banana']},
+    {e:'🔴',fr:'rouge',it:'Rosso',cat:'Couleurs',w:['Blu','Verde','Giallo']},
+    {e:'🔵',fr:'bleu',it:'Blu',cat:'Couleurs',w:['Rosso','Verde','Viola']},
+    {e:'1️⃣',fr:'un',it:'Uno',cat:'Chiffres',w:['Due','Tre','Quattro']},
+    {e:'2️⃣',fr:'deux',it:'Due',cat:'Chiffres',w:['Uno','Tre','Cinque']},
+    {e:'👩',fr:'maman',it:'Mamma',cat:'Famille',w:['Papà','Nonna','Sorella']},
+    {e:'👨',fr:'papa',it:'Papà',cat:'Famille',w:['Mamma','Nonno','Fratello']},
+    {e:'🟡',fr:'jaune',it:'Giallo',cat:'Couleurs',w:['Rosso','Verde','Blu']},
+    {e:'🟢',fr:'vert',it:'Verde',cat:'Couleurs',w:['Giallo','Blu','Rosso']},
+    {e:'3️⃣',fr:'trois',it:'Tre',cat:'Chiffres',w:['Due','Quattro','Uno']},
+    {e:'🐟',fr:'poisson',it:'Pesce',cat:'Animaux',w:['Gatto','Cane','Uccello']},
+    {e:'🍌',fr:'banane',it:'Banana',cat:'Nourriture',w:['Mela','Pera','Uva']},
+    {e:'💧',fr:'eau',it:'Acqua',cat:'Nourriture',w:['Latte','Succo','Tè']},
+    {e:'👁️',fr:'œil',it:'Occhio',cat:'Corps',w:['Naso','Bocca','Mano']},
+    {e:'👃',fr:'nez',it:'Naso',cat:'Corps',w:['Occhio','Bocca','Orecchio']},
+    {e:'🐦',fr:'oiseau',it:'Uccello',cat:'Animaux',w:['Gatto','Pesce','Cane']},
+    {e:'🦁',fr:'lion',it:'Leone',cat:'Animaux',w:['Tigre','Orso','Elefante']},
+    {e:'🍦',fr:'glace',it:'Gelato',cat:'Nourriture',w:['Torta','Biscotto','Cioccolato']},
+    {e:'⬛',fr:'noir',it:'Nero',cat:'Couleurs',w:['Bianco','Grigio','Rosso']},
+    {e:'⬜',fr:'blanc',it:'Bianco',cat:'Couleurs',w:['Nero','Grigio','Rosa']},
+    {e:'4️⃣',fr:'quatre',it:'Quattro',cat:'Chiffres',w:['Tre','Cinque','Sei']},
+    {e:'5️⃣',fr:'cinq',it:'Cinque',cat:'Chiffres',w:['Quattro','Sei','Sette']},
+  ],
+  2:[
+    {e:'🐘',fr:'éléphant',it:'Elefante',cat:'Animaux',w:['Leone','Tigre','Giraffa']},
+    {e:'🦒',fr:'girafe',it:'Giraffa',cat:'Animaux',w:['Elefante','Zebra','Scimmia']},
+    {e:'🍊',fr:'orange',it:'Arancia',cat:'Nourriture',w:['Mela','Limone','Pesca']},
+    {e:'🍋',fr:'citron',it:'Limone',cat:'Nourriture',w:['Arancia','Pesca','Ciliegia']},
+    {e:'🍇',fr:'raisins',it:'Uva',cat:'Nourriture',w:['Mela','Pera','Ciliegia']},
+    {e:'🟣',fr:'violet',it:'Viola',cat:'Couleurs',w:['Rosa','Blu','Indaco']},
+    {e:'🩷',fr:'rose',it:'Rosa',cat:'Couleurs',w:['Viola','Rosso','Arancione']},
+    {e:'6️⃣',fr:'six',it:'Sei',cat:'Chiffres',w:['Cinque','Sette','Otto']},
+    {e:'7️⃣',fr:'sept',it:'Sette',cat:'Chiffres',w:['Sei','Otto','Nove']},
+    {e:'8️⃣',fr:'huit',it:'Otto',cat:'Chiffres',w:['Sette','Nove','Dieci']},
+    {e:'9️⃣',fr:'neuf',it:'Nove',cat:'Chiffres',w:['Otto','Dieci','Cinque']},
+    {e:'🔟',fr:'dix',it:'Dieci',cat:'Chiffres',w:['Nove','Otto','Sei']},
+    {e:'👵',fr:'grand-mère',it:'Nonna',cat:'Famille',w:['Nonno','Zia','Mamma']},
+    {e:'👴',fr:'grand-père',it:'Nonno',cat:'Famille',w:['Nonna','Zio','Papà']},
+    {e:'👧',fr:'sœur',it:'Sorella',cat:'Famille',w:['Fratello','Figlia','Cugina']},
+    {e:'👦',fr:'frère',it:'Fratello',cat:'Famille',w:['Sorella','Figlio','Cugino']},
+    {e:'👄',fr:'bouche',it:'Bocca',cat:'Corps',w:['Naso','Dente','Lingua']},
+    {e:'👂',fr:'oreille',it:'Orecchio',cat:'Corps',w:['Occhio','Naso','Bocca']},
+    {e:'🖐️',fr:'main',it:'Mano',cat:'Corps',w:['Piede','Braccio','Dito']},
+    {e:'🦶',fr:'pied',it:'Piede',cat:'Corps',w:['Mano','Gamba','Dito']},
+    {e:'💪',fr:'bras',it:'Braccio',cat:'Corps',w:['Gamba','Mano','Spalla']},
+    {e:'🦵',fr:'jambe',it:'Gamba',cat:'Corps',w:['Braccio','Piede','Ginocchio']},
+    {e:'🐴',fr:'cheval',it:'Cavallo',cat:'Animaux',w:['Mucca','Cane','Coniglio']},
+    {e:'🐇',fr:'lapin',it:'Coniglio',cat:'Animaux',w:['Gatto','Uccello','Topo']},
+    {e:'🐄',fr:'vache',it:'Mucca',cat:'Animaux',w:['Cavallo','Cane','Topo']},
+  ],
+  3:[
+    {e:'🐸',fr:'grenouille',it:'Rana',cat:'Animaux',w:['Renna','Ragno','Ramo']},
+    {e:'🦋',fr:'papillon',it:'Farfalla',cat:'Animaux',w:['Formiga','Fantasma','Fanfara']},
+    {e:'🌸',fr:'fleur',it:'Fiore',cat:'Nature',w:['Fiume','Foresta','Foglia']},
+    {e:'🌳',fr:'arbre',it:'Albero',cat:'Nature',w:['Altro','Alveare','Altare']},
+    {e:'☀️',fr:'soleil',it:'Sole',cat:'Nature',w:['Sale','Sola','Suolo']},
+    {e:'🌙',fr:'lune',it:'Luna',cat:'Nature',w:['Lana','Lupa','Laguna']},
+    {e:'⭐',fr:'étoile',it:'Stella',cat:'Nature',w:['Stalla','Stiletto','Strella']},
+    {e:'🏠',fr:'maison',it:'Casa',cat:'Maison',w:['Caso','Cassa','Cose']},
+    {e:'🚪',fr:'porte',it:'Porta',cat:'Maison',w:['Porto','Posto','Posta']},
+    {e:'🛏️',fr:'lit',it:'Letto',cat:'Maison',w:['Latte','Lento','Lotto']},
+    {e:'📚',fr:'livre',it:'Libro',cat:'École',w:['Libero','Livello','Libra']},
+    {e:'✏️',fr:'crayon',it:'Matita',cat:'École',w:['Mattina','Materia','Matica']},
+    {e:'🎒',fr:'sac à dos',it:'Zaino',cat:'École',w:['Zucchero','Zinco','Zatto']},
+    {e:'🪑',fr:'chaise',it:'Sedia',cat:'Maison',w:['Seria','Secchia','Selva']},
+    {e:'🌊',fr:'mer',it:'Mare',cat:'Nature',w:['Mela','Marmo','Marte']},
+    {e:'🏔️',fr:'montagne',it:'Montagna',cat:'Nature',w:['Mattone','Moneta','Montana']},
+    {e:'🌧️',fr:'pluie',it:'Pioggia',cat:'Nature',w:['Piazza','Piumino','Piatto']},
+    {e:'❄️',fr:'neige',it:'Neve',cat:'Nature',w:['Notte','Nuvola','Naso']},
+    {e:'🍞',fr:'pain',it:'Pane',cat:'Nourriture',w:['Pane','Panino','Panetto']},
+    {e:'🧀',fr:'fromage',it:'Formaggio',cat:'Nourriture',w:['Formicola','Formica','Formazione']},
+    {e:'🥚',fr:'œuf',it:'Uovo',cat:'Nourriture',w:['Uva','Unto','Urlo']},
+    {e:'🐟',fr:'poisson (à manger)',it:'Pesce',cat:'Nourriture',w:['Pesca','Petto','Penso']},
+    {e:'🍗',fr:'poulet',it:'Pollo',cat:'Nourriture',w:['Pollo','Polpo','Pollo']},
+    {e:'🌽',fr:'maïs',it:'Mais',cat:'Nourriture',w:['Male','Masso','Maiale']},
+    {e:'🍅',fr:'tomate',it:'Pomodoro',cat:'Nourriture',w:['Pomodore','Pomolo','Pomolio']},
+  ],
+  4:[
+    {e:'👋',fr:'Bonjour !',it:'Ciao !',cat:'Phrases',w:['Arrivederci !','Buonasera !','Prego !'],type:'sentence'},
+    {e:'😊',fr:'Merci beaucoup !',it:'Grazie mille !',cat:'Phrases',w:['Prego !','Mi dispiace !','Per favore !'],type:'sentence'},
+    {e:'🙏',fr:'S\'il vous plaît',it:'Per favore',cat:'Phrases',w:['Prego','Grazie','Scusa'],type:'sentence'},
+    {e:'😢',fr:'Je suis désolé',it:'Mi dispiace',cat:'Phrases',w:['Mi piace','Sto bene','Ho fame'],type:'sentence'},
+    {e:'😋',fr:'J\'ai faim',it:'Ho fame',cat:'Phrases',w:['Ho sete','Ho sonno','Sto bene'],type:'sentence'},
+    {e:'💧',fr:'J\'ai soif',it:'Ho sete',cat:'Phrases',w:['Ho fame','Ho freddo','Ho caldo'],type:'sentence'},
+    {e:'😴',fr:'J\'ai sommeil',it:'Ho sonno',cat:'Phrases',w:['Ho fame','Ho sete','Ho paura'],type:'sentence'},
+    {e:'😊',fr:'Je vais bien',it:'Sto bene',cat:'Phrases',w:['Sto male','Ho fame','Mi dispiace'],type:'sentence'},
+    {e:'❄️',fr:'J\'ai froid',it:'Ho freddo',cat:'Phrases',w:['Ho caldo','Ho fame','Ho sete'],type:'sentence'},
+    {e:'🔥',fr:'J\'ai chaud',it:'Ho caldo',cat:'Phrases',w:['Ho freddo','Ho sonno','Ho paura'],type:'sentence'},
+    {e:'😱',fr:'J\'ai peur',it:'Ho paura',cat:'Phrases',w:['Ho caldo','Ho fame','Mi piace'],type:'sentence'},
+    {e:'❤️',fr:'J\'aime ça',it:'Mi piace',cat:'Phrases',w:['Mi dispiace','Ho fame','Sto bene'],type:'sentence'},
+    {e:'🌅',fr:'Bonne nuit !',it:'Buonanotte !',cat:'Phrases',w:['Buongiorno !','Buonasera !','Ciao !'],type:'sentence'},
+    {e:'☀️',fr:'Bonjour le matin !',it:'Buongiorno !',cat:'Phrases',w:['Buonanotte !','Buonasera !','Ciao !'],type:'sentence'},
+    {e:'🌇',fr:'Bonsoir !',it:'Buonasera !',cat:'Phrases',w:['Buongiorno !','Buonanotte !','Ciao !'],type:'sentence'},
+    {e:'🎂',fr:'Bon anniversaire !',it:'Buon compleanno !',cat:'Phrases',w:['Buona fortuna !','Buona notte !','Felice anno nuovo !'],type:'sentence'},
+    {e:'✈️',fr:'Bon voyage !',it:'Buon viaggio !',cat:'Phrases',w:['Buona fortuna !','Buon compleanno !','Buona serata !'],type:'sentence'},
+    {e:'🏫',fr:'Je vais à l\'école',it:'Vado a scuola',cat:'Phrases',w:['Vado a casa','Vado al parco','Vado in bagno'],type:'sentence'},
+    {e:'🏠',fr:'Je vais à la maison',it:'Vado a casa',cat:'Phrases',w:['Vado a scuola','Vado al parco','Vado al negozio'],type:'sentence'},
+    {e:'😊',fr:'Comment tu t\'appelles ?',it:'Come ti chiami ?',cat:'Phrases',w:['Come stai ?','Quanti anni hai ?','Dove abiti ?'],type:'sentence'},
+    {e:'🎂',fr:'Tu as quel âge ?',it:'Quanti anni hai ?',cat:'Phrases',w:['Come ti chiami ?','Come stai ?','Dove sei ?'],type:'sentence'},
+    {e:'❓',fr:'Comment tu vas ?',it:'Come stai ?',cat:'Phrases',w:['Come ti chiami ?','Dove abiti ?','Cosa fai ?'],type:'sentence'},
+    {e:'🏠',fr:'Tu habites où ?',it:'Dove abiti ?',cat:'Phrases',w:['Come stai ?','Quanti anni hai ?','Cosa fai ?'],type:'sentence'},
+    {e:'🇮🇹',fr:'Je parle un peu italien',it:'Parlo un po\' italiano',cat:'Phrases',w:['Studio l\'italiano','Capisco l\'italiano','Conosco l\'italiano'],type:'sentence'},
+    {e:'🤩',fr:'C\'est très beau !',it:'È molto bello !',cat:'Phrases',w:['È molto grande !','È molto buono !','È molto brutto !'],type:'sentence'},
+  ],
+  5:[
+    {e:'🍕',fr:'Je mange une pizza',it:'Mangio una pizza',cat:'Phrases',w:['Voglio una pizza','Mi piace la pizza','Ho una pizza'],type:'sentence'},
+    {e:'📚',fr:'Je lis un livre',it:'Leggo un libro',cat:'Phrases',w:['Ho un libro','Voglio un libro','Scrivo un libro'],type:'sentence'},
+    {e:'✏️',fr:'J\'écris dans mon cahier',it:'Scrivo nel quaderno',cat:'Phrases',w:['Leggo nel quaderno','Disegno nel quaderno','Ho un quaderno'],type:'sentence'},
+    {e:'🎨',fr:'Je dessine un chat',it:'Disegno un gatto',cat:'Phrases',w:['Scrivo un gatto','Guardo un gatto','Ho un gatto'],type:'sentence'},
+    {e:'🎵',fr:'Je chante une chanson',it:'Canto una canzone',cat:'Phrases',w:['Ballo una canzone','Suono una canzone','Ascolto una canzone'],type:'sentence'},
+    {e:'💃',fr:'Je danse avec ma sœur',it:'Ballo con mia sorella',cat:'Phrases',w:['Canto con mia sorella','Corro con mia sorella','Gioco con mia sorella'],type:'sentence'},
+    {e:'⚽',fr:'Je joue au football',it:'Gioco a calcio',cat:'Phrases',w:['Corro a calcio','Guardo il calcio','Mi piace il calcio'],type:'sentence'},
+    {e:'🏃',fr:'Je cours dans le parc',it:'Corro nel parco',cat:'Phrases',w:['Gioco nel parco','Salto nel parco','Dormo nel parco'],type:'sentence'},
+    {e:'🥤',fr:'Je bois du lait',it:'Bevo il latte',cat:'Phrases',w:['Mangio il latte','Voglio il latte','Ho il latte'],type:'sentence'},
+    {e:'🐶',fr:'Tu as un chien ?',it:'Hai un cane ?',cat:'Phrases',w:['Vuoi un cane ?','C\'è un cane ?','Ami un cane ?'],type:'sentence'},
+    {e:'🍦',fr:'Tu veux une glace ?',it:'Vuoi un gelato ?',cat:'Phrases',w:['Hai un gelato ?','Ti piace il gelato ?','Mangi un gelato ?'],type:'sentence'},
+    {e:'🌞',fr:'Il fait beau aujourd\'hui',it:'Oggi fa bello',cat:'Phrases',w:['Oggi fa freddo','Oggi piove','Oggi fa caldo'],type:'sentence'},
+    {e:'🌧️',fr:'Il pleut dehors',it:'Fuori piove',cat:'Phrases',w:['Fuori nevica','Fuori fa caldo','Fuori fa bello'],type:'sentence'},
+    {e:'❄️',fr:'Il neige beaucoup',it:'Nevica molto',cat:'Phrases',w:['Piove molto','Fa freddo molto','Fa bello molto'],type:'sentence'},
+    {e:'😴',fr:'Je dors tôt le soir',it:'Dormo presto la sera',cat:'Phrases',w:['Mangio presto la sera','Gioco presto la sera','Leggo presto la sera'],type:'sentence'},
+    {e:'🌅',fr:'Je me lève le matin',it:'Mi alzo la mattina',cat:'Phrases',w:['Mi sveglio la mattina','Mangio la mattina','Corro la mattina'],type:'sentence'},
+    {e:'🧸',fr:'Mon jouet préféré est un ours',it:'Il mio giocattolo preferito è un orso',cat:'Phrases',w:['Il mio giocattolo è grande','Voglio un orso di peluche','Amo il mio giocattolo'],type:'sentence'},
+    {e:'🌺',fr:'J\'arrose les fleurs',it:'Innaffio i fiori',cat:'Phrases',w:['Guardo i fiori','Tocco i fiori','Raccolgo i fiori'],type:'sentence'},
+    {e:'🍳',fr:'Ma maman prépare le petit-déjeuner',it:'La mia mamma prepara la colazione',cat:'Famille',w:['La mia mamma fa la colazione','La mia mamma mangia la colazione','La mia mamma compra la colazione'],type:'sentence'},
+    {e:'🐕',fr:'Mon chien aime courir',it:'Il mio cane ama correre',cat:'Animaux',w:['Il mio cane vuole correre','Il mio cane sa correre','Il mio cane può correre'],type:'sentence'},
+    {e:'🎒',fr:'Je mets mon sac à dos',it:'Metto lo zaino',cat:'École',w:['Prendo lo zaino','Porto lo zaino','Ho lo zaino'],type:'sentence'},
+    {e:'📖',fr:'Ce livre est très bien',it:'Questo libro è molto bello',cat:'École',w:['Questo libro è grande','Il libro è bello','Mi piace questo libro'],type:'sentence'},
+    {e:'👨‍👩‍👧',fr:'J\'aime ma famille',it:'Amo la mia famiglia',cat:'Famille',w:['Mi piace la mia famiglia','Ho una bella famiglia','Sono con la mia famiglia'],type:'sentence'},
+    {e:'🎮',fr:'Je joue aux jeux vidéo',it:'Gioco ai videogiochi',cat:'Phrases',w:['Mi piacciono i videogiochi','Guardo i videogiochi','Ho i videogiochi'],type:'sentence'},
+    {e:'🌈',fr:'J\'aime les arcs-en-ciel',it:'Mi piacciono gli arcobaleni',cat:'Nature',w:['Vedo gli arcobaleni','Guardo gli arcobaleni','Disegno gli arcobaleni'],type:'sentence'},
+  ],
+  6:[
+    {e:'🌅',fr:'Le soleil se lève le matin',it:'Il sole sorge la mattina',cat:'Phrases',w:['Il sole tramonta la sera','Il sole splende sempre','La luna sorge la mattina'],type:'sentence'},
+    {e:'🎓',fr:'J\'apprends l\'italien avec plaisir',it:'Imparo l\'italiano con piacere',cat:'Phrases',w:['Studio l\'italiano a casa','Parlo italiano a scuola','Capisco l\'italiano bene'],type:'sentence'},
+    {e:'🌍',fr:'Le monde est très beau',it:'Il mondo è molto bello',cat:'Phrases',w:['Il mondo è grande','La terra è bella','Il cielo è bello'],type:'sentence'},
+    {e:'👨‍👩‍👧',fr:'Ma famille est grande et heureuse',it:'La mia famiglia è grande e felice',cat:'Famille',w:['La mia famiglia è piccola','Ho una famiglia felice','Amo la mia grande famiglia'],type:'sentence'},
+    {e:'🎵',fr:'La musique me rend heureux',it:'La musica mi rende felice',cat:'Phrases',w:['Mi piace la musica','La musica è bella','Ascolto la musica'],type:'sentence'},
+    {e:'🏖️',fr:'En été je vais à la mer',it:'In estate vado al mare',cat:'Phrases',w:['In inverno vado al mare','D\'estate resto a casa','In primavera vado al parco'],type:'sentence'},
+    {e:'🍝',fr:'Les pâtes sont mon plat préféré',it:'La pasta è il mio piatto preferito',cat:'Nourriture',w:['Mi piace la pasta','La pasta è buona','Mangio la pasta ogni giorno'],type:'sentence'},
+    {e:'⚽',fr:'Je joue au football avec mes amis',it:'Gioco a calcio con i miei amici',cat:'Sport',w:['Guardo il calcio con gli amici','Mi piace giocare a calcio','I miei amici giocano a calcio'],type:'sentence'},
+    {e:'🌈',fr:'Après la pluie vient le soleil',it:'Dopo la pioggia viene il sole',cat:'Nature',w:['Prima della pioggia viene il sole','La pioggia è bella','Il sole viene prima della pioggia'],type:'sentence'},
+    {e:'🎂',fr:'Aujourd\'hui c\'est mon anniversaire',it:'Oggi è il mio compleanno',cat:'Phrases',w:['È il tuo compleanno oggi','Oggi festeggio','Domani è il mio compleanno'],type:'sentence'},
+    {e:'🌙',fr:'La nuit les étoiles brillent dans le ciel',it:'Di notte le stelle brillano nel cielo',cat:'Nature',w:['Le stelle sono belle di notte','La luna brilla di notte','Le stelle brillano sempre'],type:'sentence'},
+    {e:'👩‍🍳',fr:'Ma maman cuisine très bien',it:'La mia mamma cucina molto bene',cat:'Famille',w:['La mia mamma è brava','La mia mamma mi cucina','Mia madre ama cucinare'],type:'sentence'},
+    {e:'🎨',fr:'Je peins des tableaux très colorés',it:'Dipingo quadri molto colorati',cat:'Art',w:['Mi piace dipingere','Disegno quadri colorati','Faccio quadri con i colori'],type:'sentence'},
+    {e:'🚂',fr:'Le train passe très rapidement',it:'Il treno passa molto velocemente',cat:'Transport',w:['Il treno è veloce','Il treno passa in fretta','Prendo il treno veloce'],type:'sentence'},
+    {e:'🧁',fr:'Je prépare un gâteau pour toute la famille',it:'Preparo una torta per tutta la famiglia',cat:'Nourriture',w:['Faccio una torta per la famiglia','La torta è per la famiglia','Cucino una torta buona'],type:'sentence'},
+    {e:'🌺',fr:'Les fleurs du jardin sont magnifiques',it:'I fiori del giardino sono magnifici',cat:'Nature',w:['I fiori sono belli nel giardino','Mi piacciono i fiori del giardino','Il giardino ha fiori bellissimi'],type:'sentence'},
+    {e:'📖',fr:'Ce livre est très intéressant',it:'Questo libro è molto interessante',cat:'École',w:['Questo libro è bello','Il libro è grande','Mi piace questo libro'],type:'sentence'},
+    {e:'🐕',fr:'Mon chien aime se promener dans le parc',it:'Il mio cane ama passeggiare nel parco',cat:'Animaux',w:['Il mio cane corre nel parco','Il mio cane è nel parco','Mi piace passeggiare con il mio cane'],type:'sentence'},
+    {e:'🏡',fr:'J\'habite dans une belle maison',it:'Abito in una bella casa',cat:'Maison',w:['La mia casa è bella','Ho una casa grande','Vivo in una casa piccola'],type:'sentence'},
+    {e:'🌞',fr:'Le soleil brille et il fait chaud',it:'Il sole splende e fa caldo',cat:'Nature',w:['Il sole brilla sempre','Fa caldo con il sole','Il sole fa caldo oggi'],type:'sentence'},
+    {e:'🎒',fr:'Je mets mon sac à dos pour aller à l\'école',it:'Metto lo zaino per andare a scuola',cat:'École',w:['Ho il mio zaino per la scuola','Vado a scuola con lo zaino','Lo zaino è pronto per la scuola'],type:'sentence'},
+    {e:'🎵',fr:'Je chante une chanson italienne',it:'Canto una canzone italiana',cat:'Phrases',w:['Ascolto una canzone italiana','Imparo una canzone italiana','Mi piace la canzone italiana'],type:'sentence'},
+    {e:'🌊',fr:'La mer est belle et bleue',it:'Il mare è bello e azzurro',cat:'Nature',w:['Il mare è grande','Mi piace il mare azzurro','Il mare è molto profondo'],type:'sentence'},
+    {e:'🍕',fr:'La pizza italienne est la meilleure',it:'La pizza italiana è la migliore',cat:'Nourriture',w:['La pizza italiana è buona','Mi piace la pizza italiana','La pizza è il cibo migliore'],type:'sentence'},
+    {e:'👑',fr:'Je suis le champion de l\'italien !',it:'Sono il campione dell\'italiano !',cat:'Phrases',w:['Sono bravo in italiano !','Ho imparato l\'italiano !','So parlare italiano !'],type:'sentence'},
+  ]
+};
+
+// ===================== MINI-JEUX DATA =====================
+const MEM_DATA={
+  easy:[{emoji:'🐱',word:'Gatto'},{emoji:'🐶',word:'Cane'},{emoji:'🍕',word:'Pizza'},{emoji:'🍎',word:'Mela'},{emoji:'🔴',word:'Rosso'},{emoji:'🔵',word:'Blu'},{emoji:'👩',word:'Mamma'},{emoji:'💧',word:'Acqua'}],
+  medium:[{emoji:'🐴',word:'Cavallo'},{emoji:'🦋',word:'Farfalla'},{emoji:'🌸',word:'Fiore'},{emoji:'☀️',word:'Sole'},{emoji:'🌙',word:'Luna'},{emoji:'🏠',word:'Casa'},{emoji:'📚',word:'Libro'},{emoji:'✏️',word:'Matita'}],
+  hard:[{emoji:'🌺',word:'Fiore'},{emoji:'⭐',word:'Stella'},{emoji:'🎂',word:'Torta'},{emoji:'🎵',word:'Musica'},{emoji:'🚪',word:'Porta'},{emoji:'🛏️',word:'Letto'},{emoji:'🌊',word:'Mare'},{emoji:'❄️',word:'Neve'}]
+};
+
+const BAL_DATA={
+  easy:[
+    {emoji:'🐶',q:'Chien ?',correct:'Cane',wrong:['Gatto','Pesce','Uccello']},
+    {emoji:'🍎',q:'Pomme ?',correct:'Mela',wrong:['Pera','Uva','Banana']},
+    {emoji:'🔵',q:'Bleu ?',correct:'Blu',wrong:['Rosso','Verde','Giallo']},
+    {emoji:'1️⃣',q:'Un ?',correct:'Uno',wrong:['Due','Tre','Quattro']},
+    {emoji:'👩',q:'Maman ?',correct:'Mamma',wrong:['Papà','Nonna','Sorella']},
+    {emoji:'💧',q:'Eau ?',correct:'Acqua',wrong:['Latte','Succo','Tè']},
+    {emoji:'🟡',q:'Jaune ?',correct:'Giallo',wrong:['Verde','Blu','Rosso']},
+  ],
+  hard:[
+    {emoji:'🦋',q:'Papillon ?',correct:'Farfalla',wrong:['Formiga','Fantasma','Fanfara']},
+    {emoji:'☀️',q:'Soleil ?',correct:'Sole',wrong:['Sale','Sola','Suolo']},
+    {emoji:'🏠',q:'Maison ?',correct:'Casa',wrong:['Caso','Cassa','Cose']},
+    {emoji:'📚',q:'Livre ?',correct:'Libro',wrong:['Libero','Livello','Libra']},
+    {emoji:'🌙',q:'Lune ?',correct:'Luna',wrong:['Lana','Lupa','Laguna']},
+    {emoji:'⭐',q:'Étoile ?',correct:'Stella',wrong:['Stalla','Stiletto','Strella']},
+    {emoji:'🌊',q:'Mer ?',correct:'Mare',wrong:['Mela','Marmo','Marte']},
+  ]
+};
+
+const WB_DATA=[
+  {emoji:'🐱',word:'GATTO',fr:'chat',hint:'Un animal qui fait miaou'},
+  {emoji:'🍕',word:'PIZZA',fr:'pizza',hint:'Un plat italien délicieux'},
+  {emoji:'🏠',word:'CASA',fr:'maison',hint:'On y habite'},
+  {emoji:'☀️',word:'SOLE',fr:'soleil',hint:'Il brille dans le ciel le jour'},
+  {emoji:'🌙',word:'LUNA',fr:'lune',hint:'Elle brille la nuit'},
+  {emoji:'📚',word:'LIBRO',fr:'livre',hint:'On le lit et on apprend'},
+  {emoji:'🌸',word:'FIORE',fr:'fleur',hint:'Elle pousse dans le jardin'},
+  {emoji:'🍎',word:'MELA',fr:'pomme',hint:'Un fruit rouge ou vert'},
+];
+
+const SB_DATA=[
+  {fr:'Je mange une pizza',words:['Mangio','una','pizza','oggi','bene'],correct:['Mangio','una','pizza']},
+  {fr:'J\'ai un chien',words:['Ho','un','gatto','cane','bello'],correct:['Ho','un','cane']},
+  {fr:'Bonjour je m\'appelle Léo',words:['Ciao','mi','chiamo','Léo','bene','molto'],correct:['Ciao','mi','chiamo','Léo']},
+  {fr:'Je vais à l\'école',words:['Vado','a','casa','scuola','oggi','bene'],correct:['Vado','a','scuola']},
+  {fr:'J\'ai faim',words:['Ho','fame','sete','molto','oggi'],correct:['Ho','fame']},
+  {fr:'Je lis un livre',words:['Leggo','scrivo','un','libro','bello'],correct:['Leggo','un','libro']},
+];
+
+// ===================== STATE =====================
+let lvl=1, streak=0, usedQ={}, curQ=null, answered=false;
+let italianVoice=null;
+
+window.speechSynthesis.onvoiceschanged=()=>{italianVoice=window.speechSynthesis.getVoices().find(v=>v.lang.startsWith('it'))||null;};
+setTimeout(()=>{italianVoice=window.speechSynthesis.getVoices().find(v=>v.lang.startsWith('it'))||null;},600);
+
+function speak(t){if(!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=0.82;u.pitch=1.1;if(italianVoice)u.voice=italianVoice;window.speechSynthesis.speak(u);}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function spawnConfetti(){const c=['#f1c40f','#e74c3c','#3498db','#2ecc71','#e67e22','#9b59b6','#e91e8c'];for(let i=0;i<70;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=c[Math.floor(Math.random()*c.length)];p.style.animationDuration=(1.5+Math.random()*2)+'s';p.style.animationDelay=Math.random()+'s';p.style.borderRadius=Math.random()>.5?'50%':'2px';document.body.appendChild(p);setTimeout(()=>p.remove(),4000);}}
+
+const CAT_COL={'Animaux':{bg:'#fff0f0',col:'#e74c3c'},'Nourriture':{bg:'#fff8f0',col:'#e67e22'},'Couleurs':{bg:'#f8f0ff',col:'#9b59b6'},'Chiffres':{bg:'#f0f8ff',col:'#3498db'},'Famille':{bg:'#fff0f8',col:'#e91e8c'},'Corps':{bg:'#f0fff4',col:'#2ecc71'},'Phrases':{bg:'#fffbf0',col:'#d4a017'},'Nature':{bg:'#f0fff8',col:'#1abc9c'},'Maison':{bg:'#f0f4ff',col:'#3498db'},'École':{bg:'#fff5f0',col:'#e67e22'},'Sport':{bg:'#f0ffff',col:'#16a085'},'Art':{bg:'#fdf0ff',col:'#8e44ad'},'Transport':{bg:'#f0f7ff',col:'#2980b9'}};
+
+function updateLvUI(){
+  const l=LEVELS[lvl-1];
+  document.getElementById('lv-badge').textContent='Niv. '+lvl;
+  document.getElementById('lv-badge').style.background=`linear-gradient(135deg,${l.col},${l.col}99)`;
+  document.getElementById('lv-name').textContent=l.name;
+}
+function updateProg(){
+  const p=(streak/15)*100;
+  document.getElementById('prog-fill').style.width=p+'%';
+  document.getElementById('score-badge').textContent=streak+'/15';
+}
+
+function getQ(){
+  const pool=QB[lvl];
+  if(!usedQ[lvl])usedQ[lvl]=[];
+  let av=pool.map((_,i)=>i).filter(i=>!usedQ[lvl].includes(i));
+  if(av.length===0){usedQ[lvl]=[];av=pool.map((_,i)=>i);}
+  const idx=av[Math.floor(Math.random()*av.length)];
+  usedQ[lvl].push(idx);
+  return pool[idx];
+}
+
+function nextQ(){
+  answered=false;
+  document.getElementById('feedback').textContent='';
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('next-btn').style.display='none';
+  const q=getQ(); curQ=q;
+  const cc=CAT_COL[q.cat]||{bg:'#f5f5f5',col:'#555'};
+  const tag=document.getElementById('cat-tag');
+  tag.textContent=q.cat; tag.style.background=cc.bg; tag.style.color=cc.col;
+  document.getElementById('q-emoji').textContent=q.e;
+  let qt='',hint='';
+  if(q.type==='sentence'){qt='Comment dit-on en italien :';hint='« '+q.fr+' »';}
+  else if(lvl>=3){qt='Traduis en italien :';hint='"'+q.fr+'"';}
+  else{qt='Comment dit-on "'+q.fr+'" en italien ?';}
+  document.getElementById('q-text').textContent=qt;
+  document.getElementById('q-hint').textContent=hint;
+  const l=LEVELS[lvl-1];
+  const nc=l.choices;
+  const opts=shuffle([q.it,...shuffle(q.w).slice(0,nc-1)]);
+  const od=document.getElementById('options');
+  od.innerHTML='';
+  const cols=['#3498db','#e74c3c','#2ecc71','#e67e22'];
+  opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn'; btn.textContent=opt;
+    btn.style.background=cols[i]+'22'; btn.style.color=cols[i]; btn.style.borderColor=cols[i]+'55';
+    btn.onclick=()=>{speak(opt);checkA(btn,opt);};
+    od.appendChild(btn);
+  });
+  const card=document.getElementById('q-card');
+  card.style.animation='none';void card.offsetWidth;card.style.animation='cardIn .35s cubic-bezier(.4,2,.6,1)';
+}
+
+function checkA(btn,ans){
+  if(answered)return; answered=true;
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  if(ans===curQ.it){
+    btn.classList.add('correct'); streak++;
+    document.getElementById('feedback').textContent=rndGood();
+    document.getElementById('feedback').className='feedback good';
+    updateProg();
+    if(streak>=15){streak=0;updateProg();setTimeout(showLU,900);}
+    else setTimeout(nextQ,1100);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(b.textContent===curQ.it)b.classList.add('correct');});
+    document.getElementById('feedback').textContent='❌ C\'était : '+curQ.it;
+    document.getElementById('feedback').className='feedback bad';
+    setTimeout(()=>speak(curQ.it),500);
+    document.getElementById('next-btn').style.display='inline-block';
+  }
+}
+const GOODS=['🎉 Bravo !','⭐ Perfetto !','🌟 Benissimo !','🎊 Ottimo !','🥳 Fantastico !','💪 Corretto !','🔥 Magnifico !'];
+function rndGood(){return GOODS[Math.floor(Math.random()*GOODS.length)];}
+
+function showLU(){
+  spawnConfetti();
+  const nl=Math.min(lvl+1,6);
+  const l=LEVELS[nl-1];
+  document.getElementById('lu-star').textContent=['🌱','🌿','⭐','🔥','💎','👑'][nl-1];
+  document.getElementById('lu-title').textContent='Niveau '+nl+' débloqué !';
+  document.getElementById('lu-desc').textContent='Tu passes au niveau '+l.name+' ! Mais d\'abord, un mini-jeu spécial ! 🎮';
+  document.getElementById('lu-screen').classList.add('active');
+}
+
+function startMG(){
+  document.getElementById('lu-screen').classList.remove('active');
+  document.getElementById('mg-result').textContent='';
+  document.getElementById('mg-close').style.display='none';
+  document.getElementById('mg-overlay').classList.add('active');
+  // Choisir mini-jeu selon le niveau actuel avant passage
+  if(lvl===1) launchMemory('easy');
+  else if(lvl===2) launchBallons('easy');
+  else if(lvl===3) launchMemory('medium');
+  else if(lvl===4) launchWordBuilder();
+  else if(lvl===5) launchSentenceBuilder();
+  else launchMemory('hard');
+  lvl=Math.min(lvl+1,6);
+  updateLvUI();
+}
+
+function closeMG(){
+  document.getElementById('mg-overlay').classList.remove('active');
+  nextQ();
+}
+
+// ===== MEMORY (16 tuiles = 8 paires) =====
+function launchMemory(diff){
+  const pairs=MEM_DATA[diff];
+  document.getElementById('mg-title').textContent='🧠 Jeu de Mémoire !';
+  document.getElementById('mg-sub').textContent='Retrouve les 8 paires émoji ↔ mot italien ! (16 tuiles)';
+  const cards=shuffle([...pairs.map(p=>({...p,type:'emoji'})),...pairs.map(p=>({...p,type:'word'}))]);
+  let flipped=[],matched=0,moves=0;
+  const grid=document.createElement('div');
+  grid.className='mem-grid';
+  grid.style.gridTemplateColumns='repeat(4,1fr)';
+  const info=document.createElement('div');
+  info.style.cssText='color:#aaa;font-size:.88rem;font-weight:700;margin-bottom:6px;';
+  info.textContent='0 / 8 paires trouvées • 0 tentatives';
+  const content=document.getElementById('mg-content');
+  content.innerHTML=''; content.appendChild(info); content.appendChild(grid);
+  cards.forEach(card=>{
+    const el=document.createElement('button');
+    el.className='mem-card';
+    const display=card.type==='emoji'?card.emoji:card.word;
+    el.innerHTML=`<div class="mback">❓</div><div class="mfront">${display}</div>`;
+    el.dataset.id=card.word;
+    el.onclick=()=>{
+      if(el.classList.contains('flipped')||el.classList.contains('matched')||flipped.length>=2)return;
+      speak(card.word); el.classList.add('flipped'); flipped.push(el);
+      if(flipped.length===2){
+        moves++;
+        info.textContent=matched+' / 8 paires • '+moves+' tentatives';
+        if(flipped[0].dataset.id===flipped[1].dataset.id&&flipped[0]!==flipped[1]){
+          flipped.forEach(c=>c.classList.add('matched')); matched++; flipped=[];
+          info.textContent=matched+' / 8 paires • '+moves+' tentatives';
+          if(matched===pairs.length){
+            document.getElementById('mg-result').textContent='🎉 Toutes les paires ! '+moves+' tentatives !';
+            document.getElementById('mg-close').style.display='inline-block';
+            spawnConfetti();
+          }
+        } else {
+          const f=[...flipped];
+          setTimeout(()=>{f.forEach(c=>c.classList.remove('flipped'));flipped=[];},950);
+        }
+      }
+    };
+    grid.appendChild(el);
+  });
+}
+
+// ===== BALLONS (7-8 questions) =====
+function launchBallons(diff){
+  document.getElementById('mg-title').textContent='🎈 Éclate les bons ballons !';
+  document.getElementById('mg-sub').textContent='Clique sur le ballon avec la bonne traduction !';
+  const qs=shuffle(BAL_DATA[diff]||BAL_DATA.easy);
+  let qi=0,score=0;
+  const content=document.getElementById('mg-content');
+  content.innerHTML='';
+  const ql=document.createElement('div'); ql.className='bal-q'; content.appendChild(ql);
+  const area=document.createElement('div'); area.className='balloon-wrap'; content.appendChild(area);
+  const sc=document.createElement('div'); sc.style.cssText='font-family:Fredoka One,cursive;font-size:1.05rem;color:#e67e22;min-height:24px;'; content.appendChild(sc);
+  const BEMOJIS=['🔴','🟡','🔵','🟢','🟠','🩷'];
+  function showQ(){
+    if(qi>=qs.length){
+      area.style.display='flex';area.style.alignItems='center';area.style.justifyContent='center';area.style.fontSize='3.5rem';area.innerHTML='🎉';
+      document.getElementById('mg-result').textContent='Score : '+score+' / '+qs.length+' 🎈';
+      document.getElementById('mg-close').style.display='inline-block';
+      return;
+    }
+    area.innerHTML='';
+    const q=qs[qi]; ql.textContent=q.emoji+'  '+q.q;
+    const opts=shuffle([q.correct,...q.wrong.slice(0,3)]);
+    opts.forEach((opt,i)=>{
+      const b=document.createElement('div');
+      b.className='bal-el';
+      b.style.left=(6+i*23)+'%';
+      b.style.animationDuration=(6+Math.random()*4)+'s';
+      b.innerHTML=`<span class="bal-emoji">${BEMOJIS[i%BEMOJIS.length]}</span><span class="bal-word">${opt}</span>`;
+      b.onclick=()=>{
+        speak(opt);
+        if(opt===q.correct){b.classList.add('popped');score++;sc.textContent='✅'.repeat(score);qi++;setTimeout(showQ,650);}
+        else{b.style.animation='shake .4s';setTimeout(()=>b.style.animation='',400);}
+      };
+      area.appendChild(b);
+    });
+  }
+  showQ();
+}
+
+// ===== WORD BUILDER =====
+function launchWordBuilder(){
+  document.getElementById('mg-title').textContent='🔤 Construis le mot !';
+  document.getElementById('mg-sub').textContent='Appuie sur les lettres dans le bon ordre pour écrire le mot en italien !';
+  const items=shuffle([...WB_DATA]);
+  let idx=0,score=0; const total=Math.min(6,items.length);
+  const content=document.getElementById('mg-content');
+  content.innerHTML='';
+  function showItem(){
+    content.innerHTML='';
+    if(idx>=total){
+      document.getElementById('mg-result').textContent='🎉 Score : '+score+' / '+total+' !';
+      document.getElementById('mg-close').style.display='inline-block';
+      if(score>=4)spawnConfetti();
+      return;
+    }
+    const item=items[idx]; const word=item.word;
+    let built=[];
+    const wrap=document.createElement('div');
+    const emoDiv=document.createElement('div');
+    emoDiv.innerHTML=`<span class="wb-emoji">${item.emoji}</span><div class="wb-clue">Écris "${item.fr}" en italien (indice : ${item.hint})</div>`;
+    wrap.appendChild(emoDiv);
+    const target=document.createElement('div'); target.className='wb-target'; target.id='wbt';
+    target.innerHTML='<span style="color:#ccc;font-size:.95rem">Appuie sur les lettres...</span>';
+    wrap.appendChild(target);
+    const lettersDiv=document.createElement('div'); lettersDiv.className='wb-letters';
+    // Ajouter 3 leurres
+    const allLetters=shuffle([...word.split(''),...getDecoys(word,3)]);
+    allLetters.forEach((letter,i)=>{
+      const btn=document.createElement('button'); btn.className='wb-letter';
+      btn.textContent=letter; btn.dataset.i=i;
+      btn.onclick=()=>{
+        if(btn.disabled)return;
+        speak(letter.toLowerCase()); btn.disabled=true;
+        built.push({letter,i}); refreshTarget();
+        if(built.map(b=>b.letter).join('')===word){
+          speak(word.toLowerCase()); score++; idx++;
+          setTimeout(showItem,750);
+        }
+      };
+      lettersDiv.appendChild(btn);
+    });
+    wrap.appendChild(lettersDiv);
+    const delBtn=document.createElement('button'); delBtn.className='wb-del'; delBtn.textContent='⌫ Effacer dernier';
+    delBtn.onclick=()=>{
+      if(!built.length)return;
+      const last=built.pop();
+      lettersDiv.querySelectorAll('.wb-letter')[last.i].disabled=false;
+      refreshTarget();
+    };
+    wrap.appendChild(delBtn);
+    const ctr=document.createElement('div'); ctr.className='sub-counter';
+    ctr.textContent='Mot '+(idx+1)+' / '+total; wrap.appendChild(ctr);
+    content.appendChild(wrap);
+    function refreshTarget(){
+      target.innerHTML='';
+      if(!built.length){target.innerHTML='<span style="color:#ccc;font-size:.95rem">Appuie sur les lettres...</span>';return;}
+      built.forEach((b,i)=>{
+        const sp=document.createElement('span'); sp.className='wb-placed'; sp.textContent=b.letter;
+        sp.onclick=()=>{lettersDiv.querySelectorAll('.wb-letter')[built.splice(i,1)[0].i].disabled=false;refreshTarget();};
+        target.appendChild(sp);
+      });
+    }
+  }
+  showItem();
+}
+function getDecoys(word,n){const pool='AEIOURSTLNCBDGMPQFVHZKY'.split('');const d=[];while(d.length<n){const l=pool[Math.floor(Math.random()*pool.length)];if(!word.includes(l)&&!d.includes(l))d.push(l);}return d;}
+
+// ===== SENTENCE BUILDER =====
+function launchSentenceBuilder(){
+  document.getElementById('mg-title').textContent='🧩 Construis la phrase !';
+  document.getElementById('mg-sub').textContent='Appuie sur les mots dans le bon ordre pour traduire la phrase !';
+  const sentences=shuffle([...SB_DATA]);
+  let si=0,score=0; const total=Math.min(5,sentences.length);
+  const content=document.getElementById('mg-content');
+  content.innerHTML='';
+  function showSentence(){
+    content.innerHTML='';
+    if(si>=total){
+      document.getElementById('mg-result').textContent='🎉 Score : '+score+' / '+total+' !';
+      document.getElementById('mg-close').style.display='inline-block';
+      if(score>=3)spawnConfetti();
+      return;
+    }
+    const s=sentences[si]; let placed=[];
+    const wrap=document.createElement('div');
+    const clue=document.createElement('div'); clue.className='sb-clue';
+    clue.textContent='Traduis : « '+s.fr+' »'; wrap.appendChild(clue);
+    const drop=document.createElement('div'); drop.className='sb-drop';
+    drop.innerHTML='<span style="color:#aaa;font-size:.88rem">Appuie sur les mots...</span>'; wrap.appendChild(drop);
+    const wordsDiv=document.createElement('div'); wordsDiv.className='sb-words';
+    const btnMap={};
+    shuffle(s.words).forEach(word=>{
+      const btn=document.createElement('button'); btn.className='sb-word'; btn.textContent=word;
+      btn.onclick=()=>{if(btn.disabled)return;speak(word);btn.disabled=true;placed.push({word,btn});refreshDrop();};
+      btnMap[word]=btn; wordsDiv.appendChild(btn);
+    });
+    wrap.appendChild(wordsDiv);
+    const checkBtn=document.createElement('button'); checkBtn.className='sb-check'; checkBtn.textContent='✅ Vérifier';
+    checkBtn.onclick=()=>{
+      if(placed.map(p=>p.word).join(' ')===s.correct.join(' ')){
+        speak(s.correct.join(' ')); score++; si++; setTimeout(showSentence,850);
+      } else {
+        drop.style.border='3px solid #e74c3c'; setTimeout(()=>drop.style.border='',700);
+      }
+    };
+    const resetBtn=document.createElement('button'); resetBtn.className='sb-reset'; resetBtn.textContent='🔄 Refaire';
+    resetBtn.onclick=()=>{placed=[];Object.values(btnMap).forEach(b=>b.disabled=false);refreshDrop();};
+    const btnRow=document.createElement('div'); btnRow.style.cssText='display:flex;gap:6px;justify-content:center;flex-wrap:wrap;';
+    btnRow.appendChild(checkBtn); btnRow.appendChild(resetBtn); wrap.appendChild(btnRow);
+    const ctr=document.createElement('div'); ctr.className='sub-counter';
+    ctr.textContent='Phrase '+(si+1)+' / '+total; wrap.appendChild(ctr);
+    content.appendChild(wrap);
+    function refreshDrop(){
+      drop.innerHTML='';
+      if(!placed.length){drop.innerHTML='<span style="color:#aaa;font-size:.88rem">Appuie sur les mots...</span>';return;}
+      placed.forEach((_,i)=>{
+        const sp=document.createElement('span'); sp.className='sb-placed'; sp.textContent=placed[i].word;
+        sp.onclick=()=>{placed.splice(i,1)[0].btn.disabled=false;refreshDrop();};
+        drop.appendChild(sp);
+      });
+    }
+  }
+  showSentence();
+}
+
+// START
+updateLvUI(); updateProg(); nextQ();
+</script>
+</body>
+</html>
